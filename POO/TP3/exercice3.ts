@@ -2,6 +2,9 @@ import { Designer } from "./Designer.ts";
 import { Developer } from "./Developer.ts";
 import { Manager } from "./Manager.ts";
 
+// The call to displayInfo() depends on the object (the instantiated class), whereas
+// the call to calculateSalary() depends on the parameters passed to the method.
+
 try {
   console.log("Creating a Developer...");
   const developer = new Developer("Hannah", 40000, "TypeScript");
