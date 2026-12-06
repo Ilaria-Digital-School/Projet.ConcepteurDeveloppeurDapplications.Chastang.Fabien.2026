@@ -8,7 +8,7 @@ export class Manager extends Employee {
     this._team = team;
   }
 
-  displayInfo() {
+  override displayInfo() {
     console.log(`Manager: ${super.name}`);
     console.log(`Salary: ${this._salary}`);
     this._team.forEach((member, index) => {
