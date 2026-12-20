@@ -1,0 +1,89 @@
+// ==================================================================
+// Tout est melange : HTTP, regles, base de donnees, email
+// ==================================================================
+//
+// Enonce : a partir de tp1_avant.ts, creez un service qui porte les trois
+// regles (horaire entre 8h et 19h, 2 reservations maximum par membre, salle
+// libre), un Repo defini par le metier, une implementation en memoire dans
+// l'infrastructure, et un controleur qui ne fait que traduire. Le comportement
+// doit rester identique
+//
+// === Indices ======================================================
+//
+// - Commencez par ecrire l'interface Repo : quelles questions le metier pose-t-il a la base ?
+// - Le service renvoie { ok: false, raison: "quota" }, pas un code 422
+// - Pour le controleur : une petite table raison ---> code
+//
+// Presentation (parle HTTP, ne decide rien)  --->  Metier (les regles, le coeur) <--- Persistance (lit et ecrit, sans regle)
+
+const BASE: { salle: string; heure: number; member: string }[] = [];
+
+export function reserver1(req: {
+  user?: string;
+  body: { salle: string; heure: number };
+}) {
+  if (!req.user) return { code: 401 }; // HTTP
+
+  if (req.body.heure < 8 || req.body.heure > 19) return { code: 422 }; // regle
+
+  const deja = BASE.filter((r) => r.member === req.user).length; // base
+  if (deja >= 2) return { code: 422 }; // regle
+
+  if (
+    BASE.some((r) => r.salle === req.body.salle && r.heure === req.body.heure)
+  )
+    return { code: 409 }; // regle + base
+
+  BASE.push({ salle: req.body.salle, heure: req.body.heure, member: req.user });
+  console.log("mail envoye a " + req.user); // email
+  return { code: 201 };
+}
+
+// === TP1 ==========================================================
+// refactoring, controleur, service metier, repository
+// ==================================================================
+//
+// === Situation de depart ==========================================
+//
+// Une fonction unique recoit une demande HTTP, verifie le role, controle les
+// regles de reservation, consulte un tableau de reservations et renvoie
+// directement un code HTTP. Le meme controle du dimanche a ete recopie dans
+// le parcours membre et dans le parcours accueil.
+
+async function reserver2(req: any, reservations: any[]) {
+  if (!req.user) return { status: 401 };
+
+  if (req.user.role !== "membre" && req.user.role !== "acceuil")
+    return { status: 403 };
+
+  const d = req.body;
+  if (!d.salleId || !d.membreId || !d.debut || !d.fin) return { status: 400 };
+
+  const debut = new Date(d.debut);
+  const fin = new Date(d.fin);
+
+  if (debut.getDay() === 0 || debut.getDay() === 6) return { status: 422 };
+
+  if (fin <= debut) return { status: 422 };
+  if (
+    reservations.some(
+      (r) =>
+        r.salleId === d.salleId &&
+        r.statut === "confirmee" &&
+        debut < r.fin &&
+        r.debut < fin,
+    )
+  )
+    return { status: 409 };
+
+  reservations.push({ ...d, debut, fin, statut: "confirmee" });
+  return { status: 201 };
+}
+
+// === Travail demande ==============================================
+//
+// - Identifier les lignes qui relevent de la presentation, du metier et de la persistance 
+// - Creer un ReservationService qui porte les decisions metier
+// - Definir ReservationRepository dans le dossier metier, puis creer une implementation en memoire dans l'infrastructure
+// - Creez un controleur qui ne fait que valider la forme des donnees appeler le service et traduire le resultat en reponse HTTP
+// - Faire passer les reservations du memebre et de l'accueil par le meme service. 

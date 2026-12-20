@@ -1,0 +1,96 @@
+// === TP1 ==========================================================
+// refactoring, controleur, service metier, repository
+// ==================================================================
+//
+// === Situation de depart ==========================================
+//
+// Une fonction unique recoit une demande HTTP, verifie le role, controle les
+// regles de reservation, consulte un tableau de reservations et renvoie
+// directement un code HTTP. Le meme controle du dimanche a ete recopie dans
+// le parcours membre et dans le parcours accueil.
+
+async function reserver2(req: any, reservations: any[]) {
+  if (!req.user) return { status: 401 };
+
+  if (req.user.role !== "membre" && req.user.role !== "acceuil")
+    return { status: 403 };
+
+  const d = req.body;
+  if (!d.salleId || !d.membreId || !d.debut || !d.fin) return { status: 400 };
+
+  const debut = new Date(d.debut);
+  const fin = new Date(d.fin);
+
+  if (debut.getDay() === 0 || debut.getDay() === 6) return { status: 422 };
+
+  if (fin <= debut) return { status: 422 };
+  if (
+    reservations.some(
+      (r) =>
+        r.salleId === d.salleId &&
+        r.statut === "confirmee" &&
+        debut < r.fin &&
+        r.debut < fin,
+    )
+  )
+    return { status: 409 };
+
+  reservations.push({ ...d, debut, fin, statut: "confirmee" });
+  return { status: 201 };
+}
+
+// === Travail demande ==============================================
+//
+// - Identifier les lignes qui relevent de la presentation, du metier et de la persistance 
+// - Creer un ReservationService qui porte les decisions metier
+// - Definir ReservationRepository dans le dossier metier, puis creer une implementation en memoire dans l'infrastructure
+// - Creez un controleur qui ne fait que valider la forme des donnees appeler le service et traduire le resultat en reponse HTTP
+// - Faire passer les reservations du memebre et de l'accueil par le meme service. 
+
+// === TP2 ==========================================================
+// Controller (recoit la requete HTTP) ---> Servie Layer (applique les regles metier)
+// ---> Respository (gere l'acces aux donnees) ---> Database (Mysql, postgresql...)
+// ==================================================================
+//
+// Prenons un exemple : une inscription d'etudiant (DB: postgresql)
+//
+// 1. Le controller recoit les informations du formulaire
+// 2. Le service verifie que l'email est valide et que l'etudiant n'existe pas deja 
+// 3. Le service appelle le repository
+// 4. Le repository enregistre l'etudiant dans postgresql
+// 5. Le resultat remote au controller qui renvoie une reponse HTTP
+//
+// === Probleme =====================================================
+//
+// Avant : le service est marie avec ses partenaires
+
+class Service {
+  private repo = new RepoPostgres(); // il choisit lui-meme sa base
+  private mail = new ClientSMTP();   // et son serveur de mails
+}
+
+// - Pour tester, il faut une véritable base postgresql qui tourne
+// - Chaque test enverrait un véritable e-mail
+// - Changer de base oblige a modifier le service (et risquer ses regles)
+//
+// === Enonce =======================================================
+//
+// La classe ReservationService cree elle-meme son repository et son service
+// de notification, elle est donc difficile a tester : chaque test necessite
+// une vraie base et un vrai systeme d'email
+
+class ReservationService {
+  private repo = new sqlReservationRepository();
+  private notif = new MailZenClient();
+
+  aync reserver(demande: any) {
+    // Regles metier ....
+  }
+}
+
+// === Travail demande ==============================================
+//
+// 1. Modifier le service pour qu'il recoive ses dependances par le constructeur
+// 2. Creer un faux repository et un faux notificateur
+// 3. Tester le refus d'un creneau qui chevauche une reservation existante
+// 4. Rassembler les instanciations dans composition.ts

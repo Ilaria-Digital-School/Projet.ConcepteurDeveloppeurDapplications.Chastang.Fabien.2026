@@ -1,0 +1,85 @@
+// === TP1 ==========================================================
+// refactoring, controleur, service metier, repository
+// ==================================================================
+//
+// === Situation de depart ==========================================
+//
+// Une fonction unique recoit une demande HTTP, verifie le role, controle les
+// regles de reservation, consulte un tableau de reservations et renvoie
+// directement un code HTTP. Le meme controle du dimanche a ete recopie dans
+// le parcours membre et dans le parcours accueil.
+
+async function reserver2(req: any, reservations: any[]) {
+  if (!req.user) return { status: 401 };
+
+  if (req.user.role !== "membre" && req.user.role !== "acceuil")
+    return { status: 403 };
+
+  const d = req.body;
+  if (!d.salleId || !d.membreId || !d.debut || !d.fin) return { status: 400 };
+
+  const debut = new Date(d.debut);
+  const fin = new Date(d.fin);
+
+  if (debut.getDay() === 0 || debut.getDay() === 6) return { status: 422 };
+
+  if (fin <= debut) return { status: 422 };
+  if (
+    reservations.some(
+      (r) =>
+        r.salleId === d.salleId &&
+        r.statut === "confirmee" &&
+        debut < r.fin &&
+        r.debut < fin,
+    )
+  )
+    return { status: 409 };
+
+  reservations.push({ ...d, debut, fin, statut: "confirmee" });
+  return { status: 201 };
+}
+
+// === Travail demande ==============================================
+//
+// - Identifier les lignes qui relevent de la presentation, du metier et de la persistance 
+// - Creer un ReservationService qui porte les decisions metier
+// - Definir ReservationRepository dans le dossier metier, puis creer une implementation en memoire dans l'infrastructure
+// - Creez un controleur qui ne fait que valider la forme des donnees appeler le service et traduire le resultat en reponse HTTP
+// - Faire passer les reservations du memebre et de l'accueil par le meme service. 
+
+// === TP4 ==========================================================
+// Algorithmique : chevauchement, concurrence, sobriete
+// ==================================================================
+
+- Le chevauchement d'intervalles
+
+Anologie : deux reunions dans un agenda
+10h-11h et 10h30-11h30 se marchent dessus : confit ✅
+10h-11h et 11h-12h s'enchainent : pas de confit ❌
+
+Une seule condition suffit : chacun commence avant la fin de l'autre, avec des inegalites strictes
+seChavauchent(a, b) = a.debut < b.fin && b.debut < a.fin
+
+---------- Type ----------------------- Heures -------------------- Conflit ---
+identiques               |    10:00-11:00 et 10:00-11:00     |    conflit ✅  |
+chevauchement partiel    |    10:00-11:00 et 10:30-11:30     |    conflit ✅  |
+Inclus                   |    10:00-12:00 et 10:30-11:00     |    conflit ✅  |
+contigus                 |    10:00-11:00 et 11:00-12:00     |    conflit ❌  |
+Disjoints                |    08:00-09:00 et 14:00-15:00     |    conflit ❌  |
+-------------------------------------------------------------------------------
+
+- La concurrence : verifier puis ecrire n'est pas un processus atomique
+
+Anologie : deux personnes demandent la derniere place de cinema au meme instant,
+toutes deux voient << une place libre >>, toutes deux paient. Le guichet a verifie
+correctement, mais entre la verification et l'achat, la premiere personne est passee
+
+1. La requete A verifie : creneau libre
+2. La requete B verifie : creneau libre
+3. A ecrit la reservation
+4. B ecrit la reservation : deux reservations sur le meme creneau
+
+La regle etait pourtant bien ecrite. Trois remedes :
+- Une contrainte d'unicite en base (le plus simple)
+- Une transaction avec un niveau d'isolation suffisant
+- Un verrou
