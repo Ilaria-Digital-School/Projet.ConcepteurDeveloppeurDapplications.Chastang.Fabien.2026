@@ -10,7 +10,7 @@ import { test } from "node:test";
 // @ts-ignore: Node.js runtime modules use types supplied by @types/node.
 import assert from "node:assert/strict";
 
-import { Service, RepoFaux, MailerEspion } from "./tp2";
+import { Service, RepoFaux, MailerEspion } from "./tp2.ts";
 
 test("Salle libre : acceptee et mail part", () => {
   const mail = new MailerEspion();

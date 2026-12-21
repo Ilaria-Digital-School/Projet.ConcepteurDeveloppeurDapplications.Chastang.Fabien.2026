@@ -1,4 +1,4 @@
-import { Reservation } from "./Reservation";
+import type { Reservation } from "./Reservation.ts";
 
 export interface ReservationRepository {
   confirmeesPourSalle(salleId: string): Promise<Reservation[]>;

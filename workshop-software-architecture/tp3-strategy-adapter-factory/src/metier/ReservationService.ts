@@ -1,5 +1,5 @@
-import { Reservation } from "./Reservation";
-import { ReservationRepository } from "./ReservationRepository";
+import type { Reservation } from "./Reservation.ts";
+import type { ReservationRepository } from "./ReservationRepository.ts";
 
 type Demande = {
   salleId: string;
@@ -20,7 +20,11 @@ type Resultat =
     };
 
 export class ReservationService {
-  constructor(private readonly repo: ReservationRepository) {}
+  private readonly repo!: ReservationRepository;
+
+  constructor(repo: ReservationRepository) {
+    this.repo = repo;
+  }
 
   async reserver(d: Demande): Promise<Resultat> {
     if (!d.salleId || !d.membreId || d.fin <= d.debut)

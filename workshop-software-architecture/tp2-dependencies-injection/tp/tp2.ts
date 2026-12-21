@@ -7,14 +7,18 @@ export interface Mailer {
   envoyer(a: string, texte: string): void;
 }
 
+// ==================================================================
 // Avant : class Service { repo = new RepoPostgres(); mail = new ClientSMTP(); ... } -> intestable
 // Apres : le service recoit ses partenaires
 
 export class Service {
-  constructor(
-    private repo: Repo,
-    private mail: Mailer,
-  ) {}
+  private repo!: Repo;
+  private mail!: Mailer;
+
+  constructor(repo: Repo, mail: Mailer) {
+    this.repo = repo;
+    this.mail = mail;
+  }
 
   reserver(membre: string, salle: string, heure: number): "ok" | "pris" {
     if (this.repo.existe(salle, heure)) return "pris";
@@ -25,10 +29,15 @@ export class Service {
   }
 }
 
+// ==================================================================
 // Les "faux" pour les test (doublures)
 
 export class RepoFaux implements Repo {
-  constructor(public lignes: string[] = []) {}
+  public lignes!: string[];
+
+  constructor(lignes: string[] = []) {
+    this.lignes = lignes;
+  }
 
   existe(s: string, h: number) {
     return this.lignes.includes(s + h);
@@ -47,6 +56,7 @@ export class MailerEspion implements Mailer {
   }
 }
 
+// ==================================================================
 // La racine de composition : le seul endroit ou l'on ecrit "new" réellement
 
 export function construire() {

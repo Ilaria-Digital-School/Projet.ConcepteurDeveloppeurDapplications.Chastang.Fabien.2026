@@ -1,7 +1,11 @@
-import { ReservationService } from "../metier/ReservationService";
+import { ReservationService } from "../metier/ReservationService.ts";
 
 export class ReservationController {
-  constructor(private readonly service: ReservationService) {}
+  private readonly service!: ReservationService;
+
+  constructor(service: ReservationService) {
+    this.service = service;
+  }
 
   async reserver(req: any) {
     const { salleId, membreId, debut, fin } = req.body ?? {};

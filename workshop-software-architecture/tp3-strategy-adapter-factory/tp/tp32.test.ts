@@ -3,9 +3,9 @@ import { test } from "node:test";
 // @ts-ignore: Node.js runtime modules use types supplied by @types/node.
 import assert from "node:assert/strict";
 
-import { SmsFlash, NotificateurSms } from "./tp32";
+import { SmsFlash, NotificateurSms } from "./tp32.ts";
 
-test("l'adaptateur traduit notre appel vers SmsFlash", () => {
+test("L'adaptateur traduit notre appel vers SmsFlash", () => {
   const appels: string[] = [];
   const faux = Object.assign(new SmsFlash(), {
     envoyer: (n: string, t: string) => {
@@ -17,7 +17,7 @@ test("l'adaptateur traduit notre appel vers SmsFlash", () => {
   assert.deepEqual(appels, ["06-ana|Salle A a 10h"]);
 });
 
-test("un echec du prestataire devient une erreur claire", () => {
+test("Un echec du prestataire devient une erreur claire", () => {
   const faux = Object.assign(new SmsFlash(), { envoyer: () => 1 });
   assert.throws(
     () => new NotificateurSms(faux, (m) => m).prevenir("ana", "x"),

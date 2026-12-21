@@ -1,8 +1,12 @@
-import { Reservation } from "../metier/Reservation";
-import { ReservationRepository } from "../metier/ReservationRepository";
+import type { Reservation } from "../metier/Reservation.ts";
+import type { ReservationRepository } from "../metier/ReservationRepository.ts";
 
 export class InMemoryReservationRepository implements ReservationRepository {
-  constructor(private lignes: Reservation[] = []) {}
+  private lignes!: Reservation[];
+
+  constructor(lignes: Reservation[] = []) {
+    this.lignes = lignes;
+  }
 
   async confirmeesPourSalle(salleId: string) {
     return this.lignes.filter(

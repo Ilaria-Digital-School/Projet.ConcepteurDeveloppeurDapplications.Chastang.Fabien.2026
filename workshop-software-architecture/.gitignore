@@ -1,2 +1,6 @@
 # Dependencies
 /node_modules
+
+# The Vitest test failures are logged in the directory node_modules/.vite/vitest
+# for the file InMemoryReservationRepository.test.ts
+/tp2-dependencies-injection/src/infrastructure/node_modules

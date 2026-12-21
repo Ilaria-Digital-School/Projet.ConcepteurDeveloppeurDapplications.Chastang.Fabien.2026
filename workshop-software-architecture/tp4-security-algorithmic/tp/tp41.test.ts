@@ -9,15 +9,15 @@ import { test } from "node:test";
 // @ts-ignore: Node.js runtime modules use types supplied by @types/node.
 import assert from "node:assert/strict";
 
-import { rapport, reserver } from "./tp41";
+import { rapport, reserver } from "./tp41.ts";
 
-test("rapport : 401, 403 puis 200", () => {
+test("Rapport : 401, 403 puis 200", () => {
   assert.equal(rapport({}).code, 401);
   assert.equal(rapport({ user: { nom: "ana", role: "membre" } }).code, 403);
   assert.equal(rapport({ user: { nom: "zoe", role: "gerante" } }).code, 200);
 });
 
-test("reserver : 401, 400 puis 201", () => {
+test("Reserver : 401, 400 puis 201", () => {
   const ana = { nom: "ana", role: "membre" as const };
   assert.equal(reserver({ body: { salle: "A", heure: 10 } }).code, 401);
   assert.equal(reserver({ user: ana, body: { salle: "A" } }).code, 400);

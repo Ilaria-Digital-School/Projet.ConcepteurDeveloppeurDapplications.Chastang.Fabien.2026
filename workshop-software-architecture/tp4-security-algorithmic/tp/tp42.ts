@@ -7,8 +7,11 @@ export const seChevauchent = (a: Creneau, b: Creneau) =>
 // Concurrence : "verifier puis ecrire" n'est pas un processus atomique
 export class Agenda {
   private pris: Creneau[] = [];
+  private contrainte!: boolean;
 
-  constructor(private contrainte: boolean) {}
+  constructor(contrainte: boolean) {
+    this.contrainte = contrainte;
+  }
 
   async reserver(c: Creneau): Promise<boolean> {
     // 1. je verifie

@@ -19,7 +19,11 @@ export class TarifPlein implements Tarif {
 }
 
 export class TarifReduit implements Tarif {
-  constructor(private remise: number) {} // 0.5 = moitie prix
+  private remise!: number; // 0.5 = moitie prix
+
+  constructor(remise: number) {
+    this.remise = remise;
+  }
 
   prix(b: number) {
     return b * (1 - this.remise);
@@ -28,7 +32,11 @@ export class TarifReduit implements Tarif {
 
 export class TarifGratuitLeLundi implements Tarif {
   // vrai comportement different
-  constructor(private jour: number) {}
+  private jour!: number;
+
+  constructor(jour: number) {
+    this.jour = jour;
+  }
 
   prix(b: number) {
     return this.jour === 1 ? 0 : b;
@@ -36,7 +44,11 @@ export class TarifGratuitLeLundi implements Tarif {
 }
 
 export class Caisse {
-  constructor(private tarif: Tarif) {} // recu de l'exterieur
+  private tarif!: Tarif; // recu de l'exterieur
+
+  constructor(tarif: Tarif) {
+    this.tarif = tarif;
+  }
 
   total(base: number) {
     return this.tarif.prix(base);

@@ -16,10 +16,13 @@ export interface Notificateur {
 // L'ADAPTER: traduit notre besoin vers l'API imposee
 
 export class NotificateurSms implements Notificateur {
-  constructor(
-    private client: SmsFlash,
-    private numeroDe: (membre: string) => string,
-  ) {}
+  private client!: SmsFlash;
+  private numeroDe!: (membre: string) => string;
+
+  constructor(client: SmsFlash, numeroDe: (membre: string) => string) {
+    this.client = client;
+    this.numeroDe = numeroDe;
+  }
 
   prevenir(membre: string, message: string) {
     const code = this.client.envoyer(this.numeroDe(membre), message);

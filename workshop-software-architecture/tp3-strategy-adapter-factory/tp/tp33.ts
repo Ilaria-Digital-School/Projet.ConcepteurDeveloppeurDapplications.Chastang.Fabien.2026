@@ -7,10 +7,14 @@
 // Avec Factory, on ne peut créer que des objets valides
 
 export class Reservation {
-  private constructor(
-    readonly salle: string,
-    readonly heure: number,
-  ) {} // interdit de faire "new" dehors
+  readonly salle!: string;
+  readonly heure!: number;
+
+  // interdit de faire "new" dehors
+  private constructor(salle: string, heure: number) {
+    this.heure = heure;
+    this.salle = salle;
+  }
 
   static creer(salle: string, heure: number): Reservation {
     if (!salle.trim()) throw new Error("salle vide");

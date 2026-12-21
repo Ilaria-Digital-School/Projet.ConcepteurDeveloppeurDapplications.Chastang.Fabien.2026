@@ -8,7 +8,7 @@ import { test } from "node:test";
 // @ts-ignore: Node.js runtime modules use types supplied by @types/node.
 import assert from "node:assert/strict";
 
-import { seChevauchent as s, Agenda } from "./tp42";
+import { seChevauchent as s, Agenda } from "./tp42.ts";
 
 test("Les cinq cas", () => {
   assert.equal(s({ debut: 10, fin: 11 }, { debut: 10, fin: 11 }), true); // indentiques

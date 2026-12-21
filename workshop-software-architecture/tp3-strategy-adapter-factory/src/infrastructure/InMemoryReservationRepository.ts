@@ -1,5 +1,5 @@
-import { Reservation } from "../metier/Reservation";
-import { ReservationRepository } from "../metier/ReservationRepository";
+import type { Reservation } from "../metier/Reservation.ts";
+import type { ReservationRepository } from "../metier/ReservationRepository.ts";
 
 export class InMemoryReservationRepository implements ReservationRepository {
   private lignes: Reservation[] = [];
